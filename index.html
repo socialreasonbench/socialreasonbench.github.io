@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialReasonBench</title>
+<meta name="description" content="SocialReasonBench: A Video-QA Benchmark for Social Reasoning with Counterfactual Narrative Videos. EMNLP 2026 Findings.">
+<meta property="og:title" content="SocialReasonBench">
+<meta property="og:description" content="A video-QA benchmark for social reasoning, built on branching interactive narratives. EMNLP 2026 Findings.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f7f5; --border:#e3e3df;
+    --ink:#1a1a1a; --ink-2:#4a4a48; --ink-3:#767672;
+    --accent:#0b5cad; --accent-soft:#e8f0f9;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#141416; --surface:#1d1d20; --border:#2e2e33;
+      --ink:#ececea; --ink-2:#b8b8b4; --ink-3:#8a8a86;
+      --accent:#6aa9e9; --accent-soft:#17293b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.65;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:0 22px}
+  header{padding:64px 0 40px; text-align:center; border-bottom:1px solid var(--border)}
+  h1{
+    font-family:var(--serif); font-weight:600; letter-spacing:-.01em;
+    font-size:clamp(30px,5.2vw,44px); line-height:1.18; margin:0 0 6px;
+  }
+  .subtitle{
+    font-family:var(--serif); font-size:clamp(16px,2.4vw,20px);
+    color:var(--ink-2); margin:0 auto 26px; max-width:640px; line-height:1.4;
+  }
+  .venue{
+    display:inline-block; font-size:13px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft);
+    padding:5px 12px; border-radius:999px; margin-bottom:26px; font-weight:600;
+  }
+  .authors{font-size:16.5px; line-height:2; margin:0 0 6px}
+  .authors a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--border)}
+  .authors a:hover{border-color:var(--accent); color:var(--accent)}
+  sup{font-size:.7em; color:var(--ink-3); padding-left:1px}
+  .affil{font-size:14px; color:var(--ink-3); margin:6px 0 0; line-height:1.9}
+  .links{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px}
+  .btn{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:9px 17px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink); text-decoration:none;
+    font-size:14.5px; font-weight:500; transition:.15s;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn[aria-disabled="true"]{opacity:.5; pointer-events:none}
+  .btn .tag{font-size:11px; color:var(--ink-3); font-weight:400}
+  section{padding:44px 0; border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:0}
+  h2{
+    font-family:var(--serif); font-size:24px; font-weight:600;
+    margin:0 0 16px; letter-spacing:-.005em;
+  }
+  p{margin:0 0 15px; color:var(--ink-2)}
+  p.lead{color:var(--ink)}
+  figure{margin:0}
+  figure img{
+    width:100%; max-width:540px; height:auto; display:block; margin:0 auto;
+    border:1px solid var(--border); border-radius:10px; background:#fff;
+    padding:10px;
+  }
+  figcaption{font-size:13.5px; color:var(--ink-3); margin-top:10px; text-align:center}
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin:4px 0 0; padding:0; list-style:none;
+  }
+  .stats li{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:16px 18px;
+  }
+  .stats b{display:block; font-family:var(--serif); font-size:27px; line-height:1.15; color:var(--ink)}
+  .stats span{font-size:13.5px; color:var(--ink-3)}
+  .note{
+    background:var(--surface); border:1px solid var(--border);
+    border-left:3px solid var(--accent); border-radius:8px;
+    padding:14px 18px; font-size:14.5px; color:var(--ink-2); margin:0;
+  }
+  .dims{list-style:none; padding:0; margin:0; display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:6px 20px}
+  .dims li{font-size:14.5px; color:var(--ink-2); padding:5px 0; border-bottom:1px solid var(--border)}
+  .dims li span{color:var(--ink-3); font-size:13px}
+  pre{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:16px 18px; overflow-x:auto; font-family:var(--mono);
+    font-size:13px; line-height:1.6; color:var(--ink-2); margin:0;
+  }
+  .bibhead{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
+  .bibhead h2{margin:0}
+  .copy{
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-2);
+    border-radius:7px; padding:6px 13px; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .copy:hover{border-color:var(--accent); color:var(--accent)}
+  footer{padding:36px 0 60px; font-size:13.5px; color:var(--ink-3); text-align:center}
+  footer a{color:var(--ink-3)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="venue">EMNLP 2026 · Findings</span>
+    <h1>SocialReasonBench</h1>
+    <p class="subtitle">A Video-QA Benchmark for Social Reasoning with Counterfactual Narrative Videos</p>
+
+    <p class="authors">
+      Zheyu Huang<sup>1</sup>,
+      Zijing Shi<sup>1</sup>,
+      Haozhe Luo<sup>2</sup>,
+      Huadong Tang<sup>1</sup>,
+      Mingyu Liu<sup>3</sup>,
+      Meng Fang<sup>4</sup>,
+      Ling Chen<sup>1</sup>
+    </p>
+    <p class="affil">
+      <sup>1</sup>Australian Artificial Intelligence Institute, University of Technology Sydney &nbsp;·&nbsp;
+      <sup>2</sup>Northeastern University<br>
+      <sup>3</sup>Fudan University &nbsp;·&nbsp;
+      <sup>4</sup>University of Liverpool
+    </p>
+
+    <nav class="links">
+      <a class="btn" href="#" aria-disabled="true">Paper <span class="tag">soon</span></a>
+      <a class="btn" href="#" aria-disabled="true">Code <span class="tag">soon</span></a>
+      <a class="btn" href="#" aria-disabled="true">Dataset <span class="tag">soon</span></a>
+      <a class="btn" href="mailto:zheyu.huang@student.uts.edu.au">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <p class="note">
+      <strong>Release status.</strong> The benchmark and the curation and evaluation code
+      will be released here upon publication. Access to the video portion will be governed
+      by a dataset Terms of Use; the original annotations will be released under
+      CC&nbsp;BY-NC-SA&nbsp;4.0.
+    </p>
+  </section>
+
+  <section>
+    <h2>Overview</h2>
+    <p class="lead">
+      Recent Large Multimodal Models handle video understanding well, yet reasoning about
+      human-centered social situations remains hard to measure. Existing benchmarks rely on
+      videos with a single observed trajectory, so it is difficult to tell whether a model
+      understands social dynamics or is exploiting recurring narrative patterns.
+    </p>
+    <p>
+      SocialReasonBench is a video multiple-choice QA benchmark for socially grounded
+      reasoning in scenarios derived from interactive narratives. It is built from gameplay
+      videos of <em>Detroit: Become Human</em>, whose branching storylines make alternative
+      social outcomes observable: because the alternative branch was actually played and
+      recorded, counterfactual and causal questions can be graded against the game's own
+      script, flowchart, and recorded branches rather than against annotator speculation.
+    </p>
+    <p>
+      A multi-agent curation pipeline localizes socially meaningful clips, grounds answer
+      labels in game-state signals, and generates theory-guided questions with five types of
+      diagnostic distractor. Every instance is verified by human auditors.
+    </p>
+  </section>
+
+  <section>
+    <h2>The benchmark</h2>
+    <ul class="stats">
+      <li><b>532</b><span>verified QA instances</span></li>
+      <li><b>7</b><span>reasoning dimensions</span></li>
+      <li><b>8</b><span>LMMs evaluated</span></li>
+      <li><b>~15.5&nbsp;h</b><span>of gameplay footage</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Reasoning dimensions</h2>
+    <ul class="dims">
+      <li>Intent Recognition <span>· 74</span></li>
+      <li>Behavior Prediction <span>· 78</span></li>
+      <li>Emotional Empathy <span>· 120</span></li>
+      <li>Relationship Dynamics <span>· 94</span></li>
+      <li>Moral Dilemma <span>· 21</span></li>
+      <li>Counterfactual Reasoning <span>· 50</span></li>
+      <li>Causal Antecedent <span>· 95</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="bibhead">
+      <h2>Citation</h2>
+      <button class="copy" id="copyBtn" type="button">Copy BibTeX</button>
+    </div>
+<pre id="bib">@inproceedings{huang2026socialreasonbench,
+  title     = {SocialReasonBench: A Video-QA Benchmark for Social Reasoning
+               with Counterfactual Narrative Videos},
+  author    = {Huang, Zheyu and Shi, Zijing and Luo, Haozhe and Tang, Huadong
+               and Liu, Mingyu and Fang, Meng and Chen, Ling},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026}
+}</pre>
+  </section>
+
+  <section>
+    <h2>Data use and attribution</h2>
+    <p>
+      The benchmark is built from publicly available gameplay videos of
+      <em>Detroit: Become Human</em>, developed by Quantic Dream and published by Sony
+      Interactive Entertainment. We do not modify the game, reverse engineer its software, or
+      extract proprietary assets from the game files. All game-related audiovisual assets
+      remain the property of their respective rights holders, and users are responsible for
+      complying with applicable copyright law, platform terms, and licensing conditions.
+    </p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>
+    Questions and requests: <a href="mailto:zheyu.huang@student.uts.edu.au">zheyu.huang@student.uts.edu.au</a>
+  </p>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('copyBtn');
+    var bib = document.getElementById('bib');
+    if (!btn || !bib) return;
+    btn.addEventListener('click', function () {
+      var text = bib.innerText;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
